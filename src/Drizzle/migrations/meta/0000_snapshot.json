@@ -1,9 +1,61 @@
 {
-  "id": "06da5ced-598b-4d34-81b5-1b9a7d885acf",
+  "id": "65f84023-84fd-4316-bdcd-54d61c25ceff",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.categories": {
+      "name": "categories",
+      "schema": "",
+      "columns": {
+        "CategoryID": {
+          "name": "CategoryID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ImageURL": {
+          "name": "ImageURL",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "IsActive": {
+          "name": "IsActive",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "CreatedAt": {
+          "name": "CreatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "UpdatedAt": {
+          "name": "UpdatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.deliveries": {
       "name": "deliveries",
       "schema": "",
@@ -23,6 +75,78 @@
         "DeliveryAgentID": {
           "name": "DeliveryAgentID",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "FullName": {
+          "name": "FullName",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Phone": {
+          "name": "Phone",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "County": {
+          "name": "County",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "City": {
+          "name": "City",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Area": {
+          "name": "Area",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Street": {
+          "name": "Street",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Building": {
+          "name": "Building",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "HouseNumber": {
+          "name": "HouseNumber",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Landmark": {
+          "name": "Landmark",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "DeliveryInstructions": {
+          "name": "DeliveryInstructions",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Latitude": {
+          "name": "Latitude",
+          "type": "numeric(10, 7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Longitude": {
+          "name": "Longitude",
+          "type": "numeric(10, 7)",
           "primaryKey": false,
           "notNull": false
         },
@@ -254,6 +378,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "CategoryID": {
+          "name": "CategoryID",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "SKU": {
           "name": "SKU",
           "type": "varchar(50)",
@@ -299,6 +429,93 @@
           "notNull": false,
           "default": true
         },
+        "IsPopular": {
+          "name": "IsPopular",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "CreatedAt": {
+          "name": "CreatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "UpdatedAt": {
+          "name": "UpdatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "products_CategoryID_categories_CategoryID_fk": {
+          "name": "products_CategoryID_categories_CategoryID_fk",
+          "tableFrom": "products",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "CategoryID"
+          ],
+          "columnsTo": [
+            "CategoryID"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "products_SKU_unique": {
+          "name": "products_SKU_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "SKU"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.promotions": {
+      "name": "promotions",
+      "schema": "",
+      "columns": {
+        "PromoID": {
+          "name": "PromoID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Title": {
+          "name": "Title",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ImageURL": {
+          "name": "ImageURL",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Link": {
+          "name": "Link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "IsActive": {
+          "name": "IsActive",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
         "CreatedAt": {
           "name": "CreatedAt",
           "type": "timestamp",
@@ -317,15 +534,7 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "products_SKU_unique": {
-          "name": "products_SKU_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "SKU"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

@@ -4,10 +4,31 @@ CREATE TYPE "public"."sale_status_enum" AS ENUM('completed', 'cancelled');--> st
 CREATE TYPE "public"."sale_types" AS ENUM('pos', 'online');--> statement-breakpoint
 CREATE TYPE "public"."stock_movement_type_enum" AS ENUM('purchase', 'sale', 'adjustment', 'return');--> statement-breakpoint
 CREATE TYPE "public"."user_roles" AS ENUM('admin', 'cashier', 'delivery_agent', 'customer');--> statement-breakpoint
+CREATE TABLE "categories" (
+	"CategoryID" serial PRIMARY KEY NOT NULL,
+	"Name" varchar(100) NOT NULL,
+	"ImageURL" text,
+	"IsActive" boolean DEFAULT true,
+	"CreatedAt" timestamp DEFAULT now(),
+	"UpdatedAt" timestamp DEFAULT now()
+);
+--> statement-breakpoint
 CREATE TABLE "deliveries" (
 	"DeliveryID" serial PRIMARY KEY NOT NULL,
 	"SaleID" integer NOT NULL,
 	"DeliveryAgentID" integer,
+	"FullName" varchar(150),
+	"Phone" varchar(20),
+	"County" varchar(100),
+	"City" varchar(100),
+	"Area" varchar(150),
+	"Street" varchar(150),
+	"Building" varchar(150),
+	"HouseNumber" varchar(50),
+	"Landmark" varchar(255),
+	"DeliveryInstructions" text,
+	"Latitude" numeric(10, 7),
+	"Longitude" numeric(10, 7),
 	"DeliveryFee" numeric(10, 2) DEFAULT '0',
 	"Status" "delivery_status_enum" DEFAULT 'pending' NOT NULL,
 	"CreatedAt" timestamp DEFAULT now(),
@@ -40,6 +61,7 @@ CREATE TABLE "products" (
 	"ProductID" serial PRIMARY KEY NOT NULL,
 	"Name" varchar(150) NOT NULL,
 	"Category" varchar(100),
+	"CategoryID" integer,
 	"SKU" varchar(50) NOT NULL,
 	"BuyingPrice" numeric(10, 2) NOT NULL,
 	"SellingPrice" numeric(10, 2) NOT NULL,
@@ -47,9 +69,20 @@ CREATE TABLE "products" (
 	"ReorderLevel" integer DEFAULT 0 NOT NULL,
 	"ImageURL" text,
 	"IsActive" boolean DEFAULT true,
+	"IsPopular" boolean DEFAULT false,
 	"CreatedAt" timestamp DEFAULT now(),
 	"UpdatedAt" timestamp DEFAULT now(),
 	CONSTRAINT "products_SKU_unique" UNIQUE("SKU")
+);
+--> statement-breakpoint
+CREATE TABLE "promotions" (
+	"PromoID" serial PRIMARY KEY NOT NULL,
+	"Title" varchar(150) NOT NULL,
+	"ImageURL" text,
+	"Link" text,
+	"IsActive" boolean DEFAULT true,
+	"CreatedAt" timestamp DEFAULT now(),
+	"UpdatedAt" timestamp DEFAULT now()
 );
 --> statement-breakpoint
 CREATE TABLE "sale_items" (
@@ -102,6 +135,7 @@ CREATE TABLE "users" (
 ALTER TABLE "deliveries" ADD CONSTRAINT "deliveries_SaleID_sales_SaleID_fk" FOREIGN KEY ("SaleID") REFERENCES "public"."sales"("SaleID") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deliveries" ADD CONSTRAINT "deliveries_DeliveryAgentID_users_UserID_fk" FOREIGN KEY ("DeliveryAgentID") REFERENCES "public"."users"("UserID") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "payments" ADD CONSTRAINT "payments_SaleID_sales_SaleID_fk" FOREIGN KEY ("SaleID") REFERENCES "public"."sales"("SaleID") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "products" ADD CONSTRAINT "products_CategoryID_categories_CategoryID_fk" FOREIGN KEY ("CategoryID") REFERENCES "public"."categories"("CategoryID") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sale_items" ADD CONSTRAINT "sale_items_SaleID_sales_SaleID_fk" FOREIGN KEY ("SaleID") REFERENCES "public"."sales"("SaleID") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sale_items" ADD CONSTRAINT "sale_items_ProductID_products_ProductID_fk" FOREIGN KEY ("ProductID") REFERENCES "public"."products"("ProductID") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sales" ADD CONSTRAINT "sales_CustomerID_users_UserID_fk" FOREIGN KEY ("CustomerID") REFERENCES "public"."users"("UserID") ON DELETE set null ON UPDATE no action;--> statement-breakpoint

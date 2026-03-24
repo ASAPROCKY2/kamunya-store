@@ -1,4 +1,3 @@
-// src/index.ts
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -10,12 +9,14 @@ import cors from "cors";
 // =============================
 import UserRoutes from "./Users/Users.router"; // ✅ User router
 import ProductsRoutes from "./products/Products.router"; // ✅ Products router
+import CategoriesRoutes from "./Category/category.router"; // ✅ Categories router
 import SalesRoutes from "./sales/Sales.router"; // ✅ Sales router
 import SalesItemsRoutes from "./SalesItems/salesItems.router"; // ✅ Sales Items router
 import PaymentsRoutes from "./payments/Payments.router"; // ✅ Payments router
 import DeliveriesRoutes from "./Deliveries/deliveries.router"; // ✅ Deliveries router
 import StockMovementsRoutes from "./Stock/stock.router"; // ✅ Stock Movements router
 import ExpensesRoutes from "./Expenses/expenses.router"; // ✅ Expenses router
+import PromotionsRoutes from "./Promotions/promotion.router"; // ✅ Promotions router
 
 // =============================
 // APP SETUP
@@ -46,12 +47,14 @@ app.get("/", (_req, res) => {
 // =============================
 UserRoutes(app); // ✅ Register User routes
 ProductsRoutes(app); // ✅ Register Products routes
+CategoriesRoutes(app); // ✅ Register Categories routes
 SalesRoutes(app); // ✅ Register Sales routes
 SalesItemsRoutes(app); // ✅ Register Sales Items routes
 PaymentsRoutes(app); // ✅ Register Payments routes
 DeliveriesRoutes(app); // ✅ Register Deliveries routes
 StockMovementsRoutes(app); // ✅ Register Stock Movements routes
 ExpensesRoutes(app); // ✅ Register Expenses routes
+PromotionsRoutes(app); // ✅ Register Promotions routes
 
 // =============================
 // SERVER

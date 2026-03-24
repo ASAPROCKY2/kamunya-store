@@ -2,6 +2,7 @@
 import { eq, and, type SQL, desc, gte, lte, ilike } from "drizzle-orm";
 import db from "../Drizzle/db";
 import { PaymentsTable } from "../Drizzle/schema";
+import axios from "axios";
 
 /* =============================
    CREATE PAYMENT
@@ -133,4 +134,81 @@ export const filterPaymentsService = async (filters: {
     .from(PaymentsTable)
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(PaymentsTable.createdAt));
+};
+
+/* =============================
+   M-PESA STK PUSH
+============================= */
+export const initiateMpesaPayment = async (
+  phoneNumber: string,
+  amount: number,
+  saleID: number
+) => {
+  try {
+    const shortCode = process.env.SANDBOX_SHORTCODE!;
+    const passkey = process.env.PASSKEY!;
+    const consumerKey = process.env.CONSUMER_KEY!;
+    const consumerSecret = process.env.CONSUMER_SECRET!;
+
+    // Timestamp & Password
+    const now = new Date();
+    const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(
+      now.getDate()
+    ).padStart(2, "0")}${String(now.getHours()).padStart(2, "0")}${String(
+      now.getMinutes()
+    ).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`;
+
+    const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
+
+    // Get Access Token
+    const authResponse = await axios.get(
+      "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+      {
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64")}`,
+        },
+      }
+    );
+
+    const token = authResponse.data.access_token;
+
+    // Initiate STK Push
+    const stkResponse = await axios.post(
+      "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
+      {
+        BusinessShortCode: shortCode,
+        Password: password,
+        Timestamp: timestamp,
+        TransactionType: "CustomerPayBillOnline",
+        Amount: amount,
+        PartyA: phoneNumber,
+        PartyB: shortCode,
+        PhoneNumber: phoneNumber,
+        CallBackURL: `https://your-domain.com/api/payments/stkpush-callback/${saleID}`, // Update with your real URL later
+        AccountReference: saleID.toString(),
+        TransactionDesc: `Payment for sale ${saleID}`,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    // Save payment as pending in DB
+    await createPaymentService({
+      saleID,
+      merchantRequestID: stkResponse.data.MerchantRequestID,
+      checkoutRequestID: stkResponse.data.CheckoutRequestID,
+      phoneNumber,
+      status: "pending",
+      amount,
+    });
+
+    return stkResponse.data;
+  } catch (error: any) {
+    console.error("STK Push Error:", error.response?.data || error.message || error);
+    throw error;
+  }
 };

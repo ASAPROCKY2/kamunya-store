@@ -1,38 +1,73 @@
-// src/Deliveries/deliveries.service.ts
-import { eq, and, type SQL, desc, ilike } from "drizzle-orm";
+import { eq, and, type SQL, desc } from "drizzle-orm";
 import db from "../Drizzle/db";
 import { DeliveriesTable } from "../Drizzle/schema";
 
-/* =============================
-   CREATE DELIVERY
-============================= */
-export const createDeliveryService = async ({
-  saleID,
-  deliveryAgentID,
-  deliveryFee = 0,
-  status = "pending",
-}: {
+/* =====================================================
+   TYPES
+===================================================== */
+
+type DeliveryStatus = "pending" | "in_transit" | "delivered" | "cancelled";
+
+interface DeliveryInput {
   saleID: number;
   deliveryAgentID?: number;
+
+  /* CUSTOMER CONTACT */
+  fullName?: string;
+  phone?: string;
+
+  /* ADDRESS */
+  county?: string;
+  city?: string;
+  area?: string;
+  street?: string;
+  building?: string;
+  houseNumber?: string;
+  landmark?: string;
+
+  /* NOTES */
+  deliveryInstructions?: string;
+
+  /* GPS */
+  latitude?: number;
+  longitude?: number;
+
+  /* DELIVERY INFO */
   deliveryFee?: number;
-  status?: "pending" | "in_transit" | "delivered" | "cancelled";
-}) => {
+  status?: DeliveryStatus;
+}
+
+/* =====================================================
+   CREATE DELIVERY
+===================================================== */
+
+export const createDeliveryService = async (data: DeliveryInput) => {
+  const {
+    deliveryFee = 0,
+    latitude,
+    longitude,
+    ...rest
+  } = data;
+
   const [created] = await db
     .insert(DeliveriesTable)
     .values({
-      saleID,
-      deliveryAgentID,
+      ...rest,
+
       deliveryFee: deliveryFee.toString(),
-      status,
+
+      latitude: latitude !== undefined ? latitude.toString() : undefined,
+      longitude: longitude !== undefined ? longitude.toString() : undefined,
     })
     .returning();
 
   return created;
 };
 
-/* =============================
+/* =====================================================
    GET ALL DELIVERIES
-============================= */
+===================================================== */
+
 export const getAllDeliveriesService = async () => {
   return db
     .select()
@@ -40,9 +75,10 @@ export const getAllDeliveriesService = async () => {
     .orderBy(desc(DeliveriesTable.createdAt));
 };
 
-/* =============================
+/* =====================================================
    GET DELIVERY BY ID
-============================= */
+===================================================== */
+
 export const getDeliveryByIdService = async (deliveryID: number) => {
   const [delivery] = await db
     .select()
@@ -52,21 +88,28 @@ export const getDeliveryByIdService = async (deliveryID: number) => {
   return delivery ?? null;
 };
 
-/* =============================
+/* =====================================================
    UPDATE DELIVERY
-============================= */
+===================================================== */
+
 export const updateDeliveryService = async (
   deliveryID: number,
-  updates: {
-    deliveryAgentID?: number;
-    deliveryFee?: number;
-    status?: "pending" | "in_transit" | "delivered" | "cancelled";
-  }
+  updates: Partial<DeliveryInput>
 ) => {
   const formattedUpdates: any = { ...updates };
 
+  /* HANDLE DECIMAL FIELDS */
+
   if (updates.deliveryFee !== undefined) {
     formattedUpdates.deliveryFee = updates.deliveryFee.toString();
+  }
+
+  if (updates.latitude !== undefined) {
+    formattedUpdates.latitude = updates.latitude.toString();
+  }
+
+  if (updates.longitude !== undefined) {
+    formattedUpdates.longitude = updates.longitude.toString();
   }
 
   return db
@@ -75,22 +118,27 @@ export const updateDeliveryService = async (
     .where(eq(DeliveriesTable.deliveryID, deliveryID));
 };
 
-/* =============================
+/* =====================================================
    DELETE DELIVERY
-============================= */
+===================================================== */
+
 export const deleteDeliveryService = async (deliveryID: number) => {
   return db
     .delete(DeliveriesTable)
     .where(eq(DeliveriesTable.deliveryID, deliveryID));
 };
 
-/* =============================
+/* =====================================================
    FILTER DELIVERIES
-============================= */
+===================================================== */
+
 export const filterDeliveriesService = async (filters: {
   saleID?: number;
   deliveryAgentID?: number;
-  status?: "pending" | "in_transit" | "delivered" | "cancelled";
+  status?: DeliveryStatus;
+  phone?: string;
+  county?: string;
+  city?: string;
 }) => {
   const conditions: SQL[] = [];
 
@@ -104,6 +152,18 @@ export const filterDeliveriesService = async (filters: {
 
   if (filters.status) {
     conditions.push(eq(DeliveriesTable.status, filters.status));
+  }
+
+  if (filters.phone) {
+    conditions.push(eq(DeliveriesTable.phone, filters.phone));
+  }
+
+  if (filters.county) {
+    conditions.push(eq(DeliveriesTable.county, filters.county));
+  }
+
+  if (filters.city) {
+    conditions.push(eq(DeliveriesTable.city, filters.city));
   }
 
   return db

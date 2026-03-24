@@ -1,3 +1,5 @@
+// src/Sales/sales.controller.ts
+
 import { Request, Response } from "express";
 import {
   createSaleService,
@@ -20,11 +22,23 @@ export const createSaleController = async (req: Request, res: Response) => {
       saleStatus,
       deliveryRequired,
       totalAmount,
+      items,
     } = req.body;
+
+    /* Validate Required Fields */
 
     if (!saleType || !paymentStatus || !saleStatus || totalAmount === undefined) {
       return res.status(400).json({
-        message: "saleType, paymentStatus, saleStatus, and totalAmount are required.",
+        message:
+          "saleType, paymentStatus, saleStatus, and totalAmount are required.",
+      });
+    }
+
+    /* Validate Items */
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        message: "Sale must include at least one product item.",
       });
     }
 
@@ -35,6 +49,7 @@ export const createSaleController = async (req: Request, res: Response) => {
       saleStatus,
       deliveryRequired,
       totalAmount,
+      items,
     });
 
     res.status(201).json({
@@ -43,7 +58,10 @@ export const createSaleController = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error("createSaleController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
 
@@ -59,7 +77,10 @@ export const getAllSalesController = async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error("getAllSalesController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
 
@@ -71,19 +92,28 @@ export const getSaleByIdController = async (req: Request, res: Response) => {
     const saleID = Number(req.params.id);
 
     if (isNaN(saleID)) {
-      return res.status(400).json({ message: "Invalid sale ID" });
+      return res.status(400).json({
+        message: "Invalid sale ID",
+      });
     }
 
     const sale = await getSaleByIdService(saleID);
 
     if (!sale) {
-      return res.status(404).json({ message: "Sale not found" });
+      return res.status(404).json({
+        message: "Sale not found",
+      });
     }
 
-    res.status(200).json({ data: sale });
+    res.status(200).json({
+      data: sale,
+    });
   } catch (error: any) {
     console.error("getSaleByIdController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
 
@@ -95,21 +125,30 @@ export const updateSaleController = async (req: Request, res: Response) => {
     const saleID = Number(req.params.id);
 
     if (isNaN(saleID)) {
-      return res.status(400).json({ message: "Invalid sale ID" });
+      return res.status(400).json({
+        message: "Invalid sale ID",
+      });
     }
 
     const existing = await getSaleByIdService(saleID);
 
     if (!existing) {
-      return res.status(404).json({ message: "Sale not found" });
+      return res.status(404).json({
+        message: "Sale not found",
+      });
     }
 
     await updateSaleService(saleID, req.body);
 
-    res.status(200).json({ message: "Sale updated successfully" });
+    res.status(200).json({
+      message: "Sale updated successfully",
+    });
   } catch (error: any) {
     console.error("updateSaleController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
 
@@ -121,21 +160,30 @@ export const deleteSaleController = async (req: Request, res: Response) => {
     const saleID = Number(req.params.id);
 
     if (isNaN(saleID)) {
-      return res.status(400).json({ message: "Invalid sale ID" });
+      return res.status(400).json({
+        message: "Invalid sale ID",
+      });
     }
 
     const existing = await getSaleByIdService(saleID);
 
     if (!existing) {
-      return res.status(404).json({ message: "Sale not found" });
+      return res.status(404).json({
+        message: "Sale not found",
+      });
     }
 
     await deleteSaleService(saleID);
 
-    res.status(200).json({ message: "Sale deleted successfully" });
+    res.status(200).json({
+      message: "Sale deleted successfully",
+    });
   } catch (error: any) {
     console.error("deleteSaleController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
 
@@ -172,16 +220,28 @@ export const filterSalesController = async (req: Request, res: Response) => {
       customerID: customerIDParam ? Number(customerIDParam) : undefined,
       minTotal: minTotalParam ? Number(minTotalParam) : undefined,
       maxTotal: maxTotalParam ? Number(maxTotalParam) : undefined,
-      saleType: saleTypeParam as any,
-      paymentStatus: paymentStatusParam as any,
-      saleStatus: saleStatusParam as any,
+      saleType: saleTypeParam as "pos" | "online" | undefined,
+      paymentStatus: paymentStatusParam as
+        | "pending"
+        | "paid"
+        | "failed"
+        | undefined,
+      saleStatus: saleStatusParam as
+        | "completed"
+        | "cancelled"
+        | undefined,
     };
 
     const sales = await filterSalesService(filters);
 
-    res.status(200).json({ data: sales });
+    res.status(200).json({
+      data: sales,
+    });
   } catch (error: any) {
     console.error("filterSalesController:", error);
-    res.status(500).json({ error: error.message });
+
+    res.status(500).json({
+      error: error.message,
+    });
   }
 };
